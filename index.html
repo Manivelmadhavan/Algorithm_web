@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Algorithm Analysis: Recursive, Non-Recursive and Fibonacci</title>
+<meta name="claude:search" content="A teaching website on the mathematical analysis of algorithms. Visitors flip through lecture slides, watch step-by-step animations of the recursive Fibonacci call tree and the loop version, and run Java programs with their own input. Looks like a chalk-and-ink study notebook. Also known as a DAA unit 1 study guide or algorithm visualizer.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Public+Sans:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#1d2b2a;--mute:#5a6b69;--card:#f6f8f7;--line:#c9d4d1;--acc:#2f6f5e;--hot:#c2552d;--code:#16211f;--codet:#d8efe6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Public Sans",system-ui,sans-serif}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:8px 16px;overflow-x:auto;z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+nav a{color:var(--ink);text-decoration:none;padding:6px 12px;border-radius:6px;white-space:nowrap}nav a:hover{background:var(--card)}
+main{max-width:980px;margin:auto;padding:24px 16px 64px}
+h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.15}h1{font-size:clamp(30px,5vw,48px);margin:16px 0 8px}h2{font-size:28px;margin:56px 0 12px}
+section>p{color:var(--mute);max-width:65ch}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
+.slide{min-height:300px}.slide h3{font-family:Fraunces,Georgia,serif;font-size:24px;margin:0 0 12px;color:var(--acc)}
+.slide pre,.mono{font-family:"JetBrains Mono",Consolas,monospace;font-size:14px}
+.slide pre{background:var(--bg);padding:12px;border-radius:6px;overflow-x:auto}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+button,select,input{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{cursor:pointer}button.go{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+#tree{overflow-x:auto}#tree svg{display:block;min-width:560px}
+.n circle{fill:var(--card);stroke:var(--line);stroke-width:2;transition:.3s}.n text{fill:var(--ink);font:12px "JetBrains Mono",monospace;text-anchor:middle}
+.n.on circle{stroke:var(--acc);fill:var(--bg)}.n.cur circle{stroke:var(--hot);stroke-width:4}.n.dup circle{fill:var(--hot);opacity:.25}
+.edge{stroke:var(--line);stroke-width:2}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:6px;text-align:center}tr.new td{background:var(--acc);color:var(--bg);transition:.4s}
+.seq{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.seq span{min-width:40px;padding:8px;text-align:center;border-radius:6px;border:1px solid var(--line);font-family:monospace}
+textarea{width:100%;min-height:280px;background:var(--code);color:var(--codet);border:0;border-radius:8px;padding:14px;font:13px/1.5 "JetBrains Mono",monospace;resize:vertical}
+#out{background:var(--code);color:var(--codet);min-height:120px;border-radius:8px;padding:14px;white-space:pre-wrap;font:13px/1.5 "JetBrains Mono",monospace;margin:12px 0 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;counter-reset:s;padding:0;list-style:none}.flow li{flex:1 1 160px;border-left:4px solid var(--acc);background:var(--card);padding:10px 12px;border-radius:6px}
+.flow li::before{counter-increment:s;content:counter(s)". ";font-weight:600;color:var(--acc)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<nav><a href="#slides">Slides</a><a href="#workflow">Workflow</a><a href="#tree-sec">Fibonacci animation</a><a href="#code">Run Java</a><a href="slides.pptx" download>Download PPT</a></nav>
+<main>
+<h1>Mathematical analysis of algorithms</h1>
+<p style="color:var(--mute)">CS8451 Design and Analysis of Algorithms, Unit I. Count the basic operation, not the seconds.</p>
+
+<section id="slides"><h2>Lecture slides</h2>
+<div class="box" style="padding:8px;background:#fff"><img id="simg" alt="Slide" style="width:100%;display:block;border-radius:6px"></div>
+<div class="ctl"><button id="prev">Previous</button><span id="sn" class="mono"></span><button id="next" class="go">Next</button><a href="slides.pptx" download style="margin-left:auto"><button class="go" tabindex="-1">Download PPT</button></a></div></section>
+
+<section id="workflow"><h2>Analysis workflow</h2><p>The same five steps work for loops and recursion; only step 4 changes.</p>
+<ol class="flow"><li>Decide the input size n</li><li>Find the basic operation</li><li>Check best, average and worst case</li><li>Loop: write a sum. Recursion: write a recurrence</li><li>Solve it for the order of growth</li></ol></section>
+
+<section id="tree-sec"><h2>How Fibonacci works</h2><p>Step through both versions for the same n. Shaded nodes are values the recursive version computes again.</p>
+<div class="ctl"><label>n <select id="fn"><option>3</option><option selected>4</option><option>5</option></select></label><button class="go" id="play">Play</button><button id="step">Step</button><button id="reset">Reset</button><span id="cnt" class="mono"></span></div>
+<div class="grid" style="margin-top:12px"><div class="box" id="tree"></div>
+<div class="box"><strong>Loop version</strong><table class="mono" style="margin-top:8px"><thead><tr><th>i</th><th>a</th><th>b</th><th>c=a+b</th></tr></thead><tbody id="tb"></tbody></table><div class="seq" id="seq"></div></div></div></section>
+
+<section id="code"><h2>Run the Java programs</h2><p>Pick a program, type your input, and select Run. The output is produced in your browser by an equivalent of the Java code, so edits to the code are not compiled.</p>
+<div class="ctl"><select id="prog"></select><input id="inp" aria-label="Input"><button class="go" id="run">Run</button></div>
+<textarea id="src" spellcheck="false" style="margin-top:12px" aria-label="Java code"></textarea>
+<pre id="out">Output appears here.</pre></section>
+</main>
+<script>
+const S=[["Mathematical Analysis of Algorithms","Non-recursive, recursive and the Fibonacci series. Goal: learn to count the work an algorithm does."],
+["What we will learn","1. Why analyse an algorithm\n2. Non-recursive algorithms (loops)\n3. Recursive algorithms (self-calls)\n4. Fibonacci: recursive vs non-recursive"],
+["Why analyse an algorithm?","Many algorithms solve the same problem. We measure time and space as input grows by counting how often the basic operation runs, giving a formula such as n-1, n² or 2ⁿ-1."],
+["Non-recursive algorithms","Solves the problem with loops and never calls itself. Plan: input size, basic operation, cases, write a SUM, solve it."],
+["Example: largest element","maxval ← A[0]\nfor i ← 1 to n-1: if A[i] > maxval: maxval ← A[i]\nC(n) = n − 1 → Θ(n)\nA=[3,9,4,7]: 3 comparisons"],
+["Unique elements and matrix product","Two nested loops: n(n−1)/2 → Θ(n²)\nThree nested loops: n³ multiplications → Θ(n³)"],
+["Recursive algorithms","Calls itself on a smaller problem until a stopping case. Plan: input size, basic operation, cases, set up a RECURRENCE, solve by backward substitution."],
+["The recurrence relation","M(n) = M(n−1) + 1\n     = M(n−2) + 2 = … = M(n−i) + i\nPut i = n: M(n) = M(0) + n"],
+["Factorial n!","F(n): if n = 0 return 1 else return F(n−1)·n\nM(n) = M(n−1)+1, M(0)=0 → M(n) = n → Θ(n)"],
+["Tower of Hanoi","M(n) = 2M(n−1)+1, M(1)=1 → M(n) = 2ⁿ − 1\n3 disks = 7 moves, 64 disks ≈ 1.8×10¹⁹"],
+["Binary digits of n","BinRec(n) = BinRec(⌊n/2⌋)+1\nA(n) = log₂ n → Θ(log n)"],
+["Fibonacci series","F(0)=0, F(1)=1, F(n)=F(n−1)+F(n−2)\n0 1 1 2 3 5 8 13. Named after Leonardo of Pisa (1202)."],
+["Fibonacci: recursive","Two calls each time; A(n)=A(n−1)+A(n−2)+1. F(2) is computed more than once: repeated work."],
+["Fibonacci: loop","a←0, b←1; for i←2 to n: c←a+b, a←b, b←c\nOnly n−1 additions → Θ(n)"],
+["Which is better?","Recursive: exponential (≈1.6ⁿ), F(5) = 15 calls.\nLoop: Θ(n), F(5) = 4 additions."],
+["Summary","Loops → sum. Recursion → recurrence. Always count the basic operation."],
+["Practice","MaxElement n=100? 99\nHanoi 4 disks? 15\nF(6) by loop? 8"]];
+let si=0;const sl=document.getElementById('slide');
+function showS(){simg.src='slides/s-'+String(si+1).padStart(2,'0')+'.jpg';simg.alt='Slide '+(si+1)+': '+S[si][0];document.getElementById('sn').textContent=(si+1)+' / '+S.length}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')next.click();if(e.key==='ArrowLeft')prev.click()});
+prev.onclick=()=>{si=(si+S.length-1)%S.length;showS()};next.onclick=()=>{si=(si+1)%S.length;showS()};showS();
+
+// Fibonacci animation
+let steps=[],k=0,timer;
+function build(){const n=+fn.value;steps=[];const nodes=[];let leaves=0;
+ function f(m,d,p){const id=nodes.length,nd={m,d,p};nodes.push(nd);steps.push(id);
+  if(m<=1){nd.x=leaves++;return m}f(m-1,d+1,id);f(m-2,d+1,id);const ch=nodes.filter(c=>c.p===id);nd.x=(ch[0].x+ch[1].x)/2}
+ f(n,0,-1);const W=Math.max(560,leaves*60),dx=W/leaves,H=(n+1)*64;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Call tree for F(${n})">`,seen={};
+ nodes.forEach(c=>{c.cx=c.x*dx+dx/2;c.cy=c.d*64+30;if(c.p>=0){const p=nodes[c.p];s+=`<line class="edge" x1="${p.cx}" y1="${p.cy}" x2="${c.cx}" y2="${c.cy}"/>`}});
+ nodes.forEach((c,i)=>{const dup=seen[c.m]&&c.m>1;seen[c.m]=1;s+=`<g class="n${dup?' dupx':''}" id="n${i}"><circle cx="${c.cx}" cy="${c.cy}" r="20"/><text x="${c.cx}" y="${c.cy+4}">F(${c.m})</text></g>`});
+ tree.innerHTML=s+'</svg>';
+ let rows='',a=0,b=1;for(let i=2;i<=n;i++){const c=a+b;rows+=`<tr id="r${i}" hidden><td>${i}</td><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;a=b;b=c}
+ tb.innerHTML=rows;seq.innerHTML='';k=0;cnt.textContent='';}
+function stepOnce(){const n=+fn.value;if(k>=steps.length){clearInterval(timer);return}
+ document.querySelectorAll('.n.cur').forEach(e=>e.classList.remove('cur'));
+ const g=document.getElementById('n'+steps[k]);g.classList.add('on','cur');if(g.classList.contains('dupx'))g.classList.add('dup');
+ k++;cnt.textContent=`Recursive calls: ${k}`;
+ const i=k+1;if(i<=n){const r=document.getElementById('r'+i);if(r){document.querySelectorAll('tr.new').forEach(e=>e.classList.remove('new'));r.hidden=false;r.classList.add('new')}}
+ if(k<=n+1){const v=[0,1];for(let j=2;j<k;j++)v.push(v[j-1]+v[j-2]);seq.innerHTML=v.slice(0,k).map(x=>`<span>${x}</span>`).join('')}
+ if(k===steps.length)cnt.textContent=`Recursive: ${k} calls. Loop: ${Math.max(n-1,0)} additions. F(${n}) = ${[0,1,1,2,3,5][n]}`}
+play.onclick=()=>{clearInterval(timer);if(k>=steps.length)build();timer=setInterval(stepOnce,700)};
+step.onclick=()=>{clearInterval(timer);stepOnce()};reset.onclick=()=>{clearInterval(timer);build()};fn.onchange=()=>{clearInterval(timer);build()};build();
+
+// Java programs
+const H=(name,body)=>`import java.util.Scanner;\n\npublic class ${name} {\n${body}\n}`;
+const P={
+"Fibonacci (recursive)":[H("FibRec",`    static int fib(int n) {\n        if (n <= 1) return n;\n        return fib(n - 1) + fib(n - 2);\n    }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.print("Enter n: ");\n        int n = sc.nextInt();\n        for (int i = 0; i <= n; i++)\n            System.out.print(fib(i) + " ");\n        System.out.println("\\nF(" + n + ") = " + fib(n));\n    }`),"7",s=>{const n=+s;if(n>30)return"Use n ≤ 30: recursion grows exponentially.";let c=0;const f=m=>(c++,m<=1?m:f(m-1)+f(m-2));const a=[];for(let i=0;i<=n;i++)a.push(f(i));c=0;const r=f(n);return`Enter n: ${n}\n${a.join(' ')} \nF(${n}) = ${r}\n(calls for F(${n}): ${c})`}],
+"Fibonacci (loop)":[H("FibIter",`    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.print("Enter n: ");\n        int n = sc.nextInt();\n        long a = 0, b = 1;\n        if (n == 0) b = 0;\n        for (int i = 2; i <= n; i++) {\n            long c = a + b; a = b; b = c;\n            System.out.println("i=" + i + " a=" + a + " b=" + b);\n        }\n        System.out.println("F(" + n + ") = " + b);\n    }`),"7",s=>{const n=+s;let a=0n,b=1n,o=`Enter n: ${n}\n`;if(n===0)b=0n;for(let i=2;i<=n;i++){const c=a+b;a=b;b=c;o+=`i=${i} a=${a} b=${b}\n`}return o+`F(${n}) = ${b}`}],
+"Largest element":[H("MaxElement",`    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.print("Enter numbers: ");\n        String[] p = sc.nextLine().trim().split("\\\\s+");\n        int max = Integer.parseInt(p[0]), cmp = 0;\n        for (int i = 1; i < p.length; i++) {\n            int v = Integer.parseInt(p[i]); cmp++;\n            if (v > max) max = v;\n        }\n        System.out.println("Max = " + max + ", comparisons = " + cmp);\n    }`),"3 9 4 7",s=>{const a=s.trim().split(/\s+/).map(Number);if(a.some(isNaN))return"Enter whole numbers separated by spaces.";return`Enter numbers: ${s}\nMax = ${Math.max(...a)}, comparisons = ${a.length-1}`}],
+"Factorial":[H("Factorial",`    static long fact(int n) {\n        if (n == 0) return 1;\n        return fact(n - 1) * n;\n    }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.print("Enter n: ");\n        int n = sc.nextInt();\n        System.out.println(n + "! = " + fact(n) + " (" + n + " multiplications)");\n    }`),"5",s=>{const n=+s;let r=1n;for(let i=1;i<=n;i++)r*=BigInt(i);return`Enter n: ${n}\n${n}! = ${r} (${n} multiplications)`}],
+"Tower of Hanoi":[H("Hanoi",`    static int moves = 0;\n    static void toh(int n, char a, char c, char b) {\n        if (n == 1) { moves++; System.out.println("Move disk 1 " + a + " -> " + c); return; }\n        toh(n - 1, a, b, c);\n        moves++; System.out.println("Move disk " + n + " " + a + " -> " + c);\n        toh(n - 1, b, c, a);\n    }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.print("Enter disks: ");\n        int n = sc.nextInt();\n        toh(n, 'A', 'C', 'B');\n        System.out.println("Total moves = " + moves);\n    }`),"3",s=>{const n=+s;if(n<1||n>8)return"Use 1 to 8 disks.";let o=`Enter disks: ${n}\n`,m=0;const t=(n,a,c,b)=>{if(n===1){m++;o+=`Move disk 1 ${a} -> ${c}\n`;return}t(n-1,a,b,c);m++;o+=`Move disk ${n} ${a} -> ${c}\n`;t(n-1,b,c,a)};t(n,'A','C','B');return o+`Total moves = ${m}`}]};
+for(const k in P)prog.add(new Option(k));
+function load(){const p=P[prog.value];src.value=p[0];inp.value=p[1];out.textContent='Output appears here.'}
+prog.onchange=load;load();
+run.onclick=()=>{const v=inp.value.trim();if(!v){out.textContent='Type an input first.';return}if(prog.value!=='Largest element'&&!/^\d+$/.test(v)){out.textContent='Enter a whole number, for example 7.';return}out.textContent=P[prog.value][2](v)};
+</script></body></html>
